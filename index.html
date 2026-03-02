@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>birder</title>
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background: #fff;
+      color: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 2.5rem;
+    }
+
+    .logo {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .tagline {
+      font-size: 0.7rem;
+      color: #aaa;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* Section label */
+    .label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 0.6rem;
+    }
+
+    .section {
+      margin-bottom: 1.5rem;
+    }
+
+    /* Checkboxes */
+    .checkbox-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      padding: 0.4rem 0.75rem;
+      border: 1.5px solid #ddd;
+      user-select: none;
+      transition: border-color 0.15s;
+    }
+
+    .chip:has(input:checked) {
+      border-color: #000;
+    }
+
+    .chip input[type="checkbox"] {
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #bbb;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .chip input[type="checkbox"]:checked {
+      background: #000;
+      border-color: #000;
+    }
+
+    .chip input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      width: 4px;
+      height: 7px;
+      border: 1.5px solid #fff;
+      border-top: none;
+      border-left: none;
+      transform: rotate(45deg);
+    }
+
+    .chip span {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-lower    { background: #000; }
+    .dot-numbers  { background: #1a56db; }
+    .dot-symbols  { background: #c81e1e; }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 2px;
+      background: #e0e0e0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #000;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      background: #000;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+
+    .slider-val {
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-width: 2ch;
+      text-align: right;
+    }
+
+    /* Divider */
+    hr {
+      border: none;
+      border-top: 1px solid #ebebeb;
+      margin: 1.75rem 0;
+    }
+
+    /* Password display */
+    .password-box {
+      border: 1.5px solid #000;
+      padding: 1rem 1.25rem;
+      min-height: 4rem;
+      display: flex;
+      align-items: center;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.125rem;
+      letter-spacing: 0.06em;
+      word-break: break-all;
+      line-height: 1.7;
+      margin-bottom: 0.75rem;
+      cursor: text;
+      position: relative;
+    }
+
+    .pw-placeholder {
+      color: #ccc;
+      font-size: 0.8rem;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      letter-spacing: 0.05em;
+    }
+
+    .char-lower   { color: #000; }
+    .char-numbers { color: #1a56db; }
+    .char-symbols { color: #c81e1e; }
+
+    /* Strength */
+    .strength-track {
+      height: 2px;
+      background: #e0e0e0;
+      margin-bottom: 0.45rem;
+    }
+
+    .strength-fill {
+      height: 100%;
+      background: #000;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .strength-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .strength-text {
+      font-size: 0.65rem;
+      color: #aaa;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .entropy-text {
+      font-size: 0.65rem;
+      color: #ccc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.65rem;
+      color: #aaa;
+      letter-spacing: 0.04em;
+    }
+
+    .legend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* Error */
+    .error {
+      font-size: 0.75rem;
+      color: #c81e1e;
+      margin-bottom: 0.75rem;
+      min-height: 1rem;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn {
+      padding: 0.7rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: 1.5px solid #000;
+      background: #fff;
+      color: #000;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #000;
+      color: #fff;
+    }
+
+    .btn:active { opacity: 0.65; }
+
+    .btn-primary {
+      flex: 1;
+      background: #000;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #222; }
+
+    .btn-copy {
+      flex: 0 0 auto;
+    }
+
+    .btn-regen {
+      flex: 0 0 auto;
+    }
+
+    /* Copy feedback */
+    .copy-feedback {
+      font-size: 0.68rem;
+      color: #aaa;
+      text-align: right;
+      margin-top: 0.5rem;
+      letter-spacing: 0.04em;
+      min-height: 1rem;
+      transition: opacity 0.3s;
+    }
+
+    /* Fade animation on generation */
+    @keyframes fadeIn {
+      from { opacity: 0.4; }
+      to   { opacity: 1;   }
+    }
+
+    .pw-generated {
+      animation: fadeIn 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">birder</div>
+      <div class="tagline">password generator</div>
+    </header>
+
+    <div class="section">
+      <div class="label">Character types</div>
+      <div class="checkbox-group">
+        <label class="chip">
+          <input type="checkbox" id="cb-lower" checked>
+          <span class="dot dot-lower"></span>
+          <span>a–z</span>
+        </label>
+        <label class="chip">
+          <input type="checkbox" id="cb-numbers" checked>
+          <span class="dot dot-numbers"></span>
+          <span>0–9</span>
+        </label>
+        <label class="chip">
+          <input type="checkbox" id="cb-symbols">
+          <span class="dot dot-symbols"></span>
+          <span>!@#…</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">Length</div>
+      <div class="slider-row">
+        <input type="range" id="length-slider" min="6" max="32" value="16">
+        <div class="slider-val" id="length-display">16</div>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="password-box" id="password-box">
+        <span class="pw-placeholder" id="pw-placeholder">— press generate —</span>
+      </div>
+
+      <div class="strength-track">
+        <div class="strength-fill" id="strength-fill"></div>
+      </div>
+      <div class="strength-row">
+        <div class="strength-text" id="strength-label">—</div>
+        <div class="entropy-text" id="entropy-label"></div>
+      </div>
+
+      <div class="legend" id="legend" style="display:none">
+        <div class="legend-item">
+          <span class="legend-dot dot-lower"></span> a–z
+        </div>
+        <div class="legend-item" id="leg-numbers" style="display:none">
+          <span class="legend-dot dot-numbers"></span> 0–9
+        </div>
+        <div class="legend-item" id="leg-symbols" style="display:none">
+          <span class="legend-dot dot-symbols"></span> !@#…
+        </div>
+      </div>
+    </div>
+
+    <div class="error" id="error-msg"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-generate">Generate</button>
+      <button class="btn btn-regen" id="btn-regen">Regenerate</button>
+      <button class="btn btn-copy" id="btn-copy">Copy</button>
+    </div>
+    <div class="copy-feedback" id="copy-feedback"></div>
+
+  </div>
+
+  <script>
+    const CHAR_SETS = {
+      lower:   'abcdefghijklmnopqrstuvwxyz',
+      numbers: '0123456789',
+      symbols: '!@#$%^&*()-_=+[]{}|;:,.<>?'
+    };
+
+    const CHARSET_SIZES = {
+      lower: 26, numbers: 10, symbols: 28
+    };
+
+    let currentPassword = '';
+
+    // --- Slider ---
+    const slider  = document.getElementById('length-slider');
+    const lenDisp = document.getElementById('length-display');
+    slider.addEventListener('input', () => { lenDisp.textContent = slider.value; });
+
+    // --- Helpers ---
+    function randomChar(str) {
+      return str[Math.floor(Math.random() * str.length)];
+    }
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function distributeRandom(total, n) {
+      const counts = new Array(n).fill(1);
+      let remaining = total - n;
+      while (remaining-- > 0) {
+        counts[Math.floor(Math.random() * n)]++;
+      }
+      return counts;
+    }
+
+    function selectedTypes() {
+      const t = [];
+      if (document.getElementById('cb-lower').checked)   t.push('lower');
+      if (document.getElementById('cb-numbers').checked) t.push('numbers');
+      if (document.getElementById('cb-symbols').checked) t.push('symbols');
+      return t;
+    }
+
+    // --- Strength ---
+    function calcEntropy(types, length) {
+      let size = 0;
+      types.forEach(t => { size += CHARSET_SIZES[t]; });
+      // Grouped structure reduces effective entropy (~65% of uniform random)
+      return length * Math.log2(size) * 0.65;
+    }
+
+    function strengthLevel(entropy) {
+      if (entropy < 25) return { label: 'Very Weak',   pct:  8 };
+      if (entropy < 40) return { label: 'Weak',         pct: 28 };
+      if (entropy < 60) return { label: 'Fair',         pct: 52 };
+      if (entropy < 80) return { label: 'Strong',       pct: 75 };
+                        return { label: 'Very Strong',  pct: 100 };
+    }
+
+    // --- Generate ---
+    function generate() {
+      const types  = selectedTypes();
+      const length = parseInt(slider.value);
+      const errEl  = document.getElementById('error-msg');
+
+      if (types.length === 0) {
+        errEl.textContent = 'Select at least one character type.';
+        return;
+      }
+      if (length < types.length) {
+        errEl.textContent = 'Length too short for the selected types.';
+        return;
+      }
+      errEl.textContent = '';
+
+      const orderedTypes = shuffle([...types]);
+      const counts       = distributeRandom(length, orderedTypes.length);
+
+      const segments = orderedTypes.map((type, i) => ({
+        type,
+        chars: Array.from({ length: counts[i] }, () => randomChar(CHAR_SETS[type])).join('')
+      }));
+
+      currentPassword = segments.map(s => s.chars).join('');
+
+      // Render colored password
+      const box = document.getElementById('password-box');
+      const placeholder = document.getElementById('pw-placeholder');
+      if (placeholder) placeholder.remove();
+
+      box.innerHTML = segments.map(seg =>
+        seg.chars.split('').map(c =>
+          `<span class="char-${seg.type}">${escHtml(c)}</span>`
+        ).join('')
+      ).join('');
+      box.classList.remove('pw-generated');
+      void box.offsetWidth; // reflow to restart animation
+      box.classList.add('pw-generated');
+
+      // Strength
+      const entropy  = calcEntropy(types, length);
+      const strength = strengthLevel(entropy);
+      document.getElementById('strength-fill').style.width = strength.pct + '%';
+      document.getElementById('strength-label').textContent = strength.label;
+      document.getElementById('entropy-label').textContent = Math.round(entropy) + ' bits';
+
+      // Legend
+      document.getElementById('legend').style.display = 'flex';
+      document.getElementById('leg-numbers').style.display =
+        types.includes('numbers') ? 'flex' : 'none';
+      document.getElementById('leg-symbols').style.display =
+        types.includes('symbols') ? 'flex' : 'none';
+
+      document.getElementById('copy-feedback').textContent = '';
+    }
+
+    function escHtml(c) {
+      return c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '&' ? '&amp;' : c;
+    }
+
+    // --- Copy ---
+    async function copyPassword() {
+      if (!currentPassword) return;
+      const fb = document.getElementById('copy-feedback');
+      try {
+        await navigator.clipboard.writeText(currentPassword);
+        fb.textContent = 'Copied.';
+        setTimeout(() => { fb.textContent = ''; }, 2000);
+      } catch {
+        fb.textContent = 'Copy failed — select and copy manually.';
+      }
+    }
+
+    // --- Events ---
+    document.getElementById('btn-generate').addEventListener('click', generate);
+    document.getElementById('btn-regen').addEventListener('click', generate);
+    document.getElementById('btn-copy').addEventListener('click', copyPassword);
+  </script>
+</body>
+</html>
